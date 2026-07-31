@@ -100,6 +100,10 @@ spec:
           - id: database
             port: 5432
             type: TCP
+        # Gates dependents (N8N, Worker) so they don't race the DB on startup.
+        healthCheck:
+          type: TCP
+          port: database
         volumes:
           - id: data
             dir: /var/lib/postgresql/data
@@ -198,6 +202,10 @@ spec:
           - id: taskbroker
             port: 5679
             type: TCP
+        # Gates dependents (Worker, N8N-Runners) so the task broker is up first.
+        healthCheck:
+          type: TCP
+          port: taskbroker
         volumes:
           - id: data
             dir: /root/.n8n
@@ -285,6 +293,10 @@ spec:
           - id: database
             port: 6379
             type: TCP
+        # Gates dependents (N8N, Worker) so they don't race Redis/BullMQ on startup.
+        healthCheck:
+          type: TCP
+          port: database
         volumes:
           - id: data
             dir: /data
@@ -346,6 +358,10 @@ spec:
           - id: taskbroker
             port: 5679
             type: TCP
+        # Gates Worker-Runners so the broker is accepting connections first.
+        healthCheck:
+          type: TCP
+          port: taskbroker
         volumes:
           - id: data
             dir: /root/.n8n
