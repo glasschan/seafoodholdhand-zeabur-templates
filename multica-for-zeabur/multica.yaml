@@ -91,6 +91,10 @@ spec:
           - id: database
             port: 5432
             type: TCP
+        # Gates dependents (backend) so they don't race the DB on startup (P1001).
+        healthCheck:
+          type: TCP
+          port: database
         volumes:
           - id: data
             dir: /var/lib/postgresql/data
