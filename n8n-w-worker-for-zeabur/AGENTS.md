@@ -14,7 +14,7 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 | Service | Image | Role |
 |---------|-------|------|
-| PostgreSQL | `postgres:17` | DB |
+| PostgreSQL | `postgres:18` | DB |
 | Redis | `redis:7-alpine` | Queue (BullMQ) |
 | N8N | `n8nio/n8n:stable` | Main instance — `domainKey: PUBLIC_DOMAIN` |
 | Worker | `n8nio/n8n:stable` (`n8n worker`) | Background task processing |
@@ -35,6 +35,8 @@ Both runners share `N8N_RUNNERS_AUTH_TOKEN` (sourced from `${TASK_RUNNERS_AUTH_T
 
 - `N8N_ENCRYPTION_KEY` is generated on the N8N service (`default: ${PASSWORD}`). It is re-exposed as `N8N_ENCRYPTION_KEY_WORKER: { default: ${N8N_ENCRYPTION_KEY}, expose: true }` so the Worker can consume `${N8N_ENCRYPTION_KEY_WORKER}`. Never let Worker generate its own key — mismatched keys break credential decryption.
 - `N8N_RUNNERS_AUTH_TOKEN` (on N8N) is re-exposed as `TASK_RUNNERS_AUTH_TOKEN: { default: ${N8N_RUNNERS_AUTH_TOKEN}, expose: true }`; both runner services consume `${TASK_RUNNERS_AUTH_TOKEN}`.
+- The N8N service's `instructions` block deliberately does **not** reveal `N8N_ENCRYPTION_KEY` (content is `***`) — anyone holding it can decrypt every workflow credential. `spec.variables` and the locale `variables` blocks contain only `PUBLIC_DOMAIN`.
+- The standalone `README.md` mirrors the current YAML (PG18, healthChecks, external runners); the dated Update Log lives in `spec.readme` only.
 
 ### Forced env flags
 
