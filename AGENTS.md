@@ -75,6 +75,33 @@ Supported locales vary per template: en (in `spec`), zh-CN, zh-TW, ja-JP, id-ID,
 - Commit style: conventional commits (`feat:`, `fix:`, `docs:`), often scoped (`feat(multica):`).
 - `.DS_Store` files exist in the tree historically — do not add new ones.
 
+## Zeabur deploy learnings (hard-won — read before changing images/wiring)
+
+These come from live e2e deploys on `server-67a8f62f4f4effe7cb4d0476`. Re-derive by redeploying, not by reasoning from the YAML alone — the YAML can look correct and still break at runtime.
+
+### PostgreSQL 18 base image: prefer alpine, be careful with trixie
+
+- `postgres:18` (no tag) and `postgres:18-trixie` default to the **Debian trixie** base. `postgres:18-alpine` is the alpine variant. The same major version can behave differently across bases on fresh-DB migrations.
+- **Apps that run Prisma `migrate deploy` on a fresh DB can fail on trixie but succeed on alpine.** Observed on OneCLI: `postgres:18-trixie` → Prisma `P3009` on `1_add_audit_source` while `0_init` is recorded as applied → permanent `P3008`/`P3009` crash loop. The same YAML with `postgres:18-alpine` → `All migrations have been successfully applied`. (Pinned 2026-08-01.)
+- **Always mirror the app's own `docker-compose.yml` for the DB image tag** — that's the combination upstream actually tests. OneCLI pins `postgres:18-alpine`; don't substitute trixie on a hunch. If a template's upstream compose says alpine, use alpine.
+- For pgvector apps (multica, learnhouse), the image is `pgvector/pgvector:pgNN-<base>`. Check whether the `-trixie` variant is actually what upstream uses before pinning it; `-alpine` may be safer for the same migration reasons. **This is unverified for multica/learnhouse as of 2026-08-01 — redeploy-test before assuming.**
+
+### Always diff against the app's official docker-compose before shipping
+
+The single most effective debugging step when a template fails to deploy is to fetch the app's official `docker-compose.yml` (usually at `<repo>/docker-compose.yml` or in a `docker/` subdir) and diff every field against the template's service config. Gaps found this way (OneCLI): `INTERNAL_API_URL` was unset in our template but set in the official compose — without it the gateway routes internal vault calls over the public internet and breaks. Official composes are the source of truth for env-var requirements; the app's docs often don't mention load-bearing vars.
+
+### Fresh-DB migration failures are not transient — delete the project, not the service
+
+When a Prisma/Drizzle/etc. migration partially applies and then fails (P3009-style "found failed migrations"), the DB volume is left in a poisoned state. Restarting the app service or redeploying into the same project loops forever (the failed migration row stays in `_prisma_migrations`). **Delete the whole project** (which clears the DB volume) and redeploy fresh — don't waste time on `migrate resolve` over `service exec` against a polluted DB.
+
+### Always e2e-test a template after publishing, before declaring done
+
+`template create`/`update` succeeding only means the YAML uploaded and validated. It says nothing about runtime. After publishing, always: `project create` → `template deploy -f <local.yaml>` → poll `deployment log` for the migration/start phase → `curl` the public URL for HTTP 200. A template that "looks right" can still crash-loop (OneCLI did, twice). Treat the published marketplace copy and the local YAML as one — update both, then verify both.
+
+### DOMAIN-type `spec.variables` require explicit `--var` in non-interactive `template deploy`
+
+In `template deploy -i=false`, even `DOMAIN`-type variables (which Zeabur auto-assigns in the Dashboard) must be passed with `--var KEY=value`, or deploy aborts with "missing required variables". Pass the bare subdomain (e.g. `--var PUBLIC_DOMAIN=myapp`); Zeabur appends `.zeabur.app`.
+
 # DOX framework
 
 - DOX is highly performant AGENTS.md hierarchy installed here
