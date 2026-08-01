@@ -14,10 +14,12 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 | Service | Image | Role |
 |---------|-------|------|
-| PostgreSQL | `postgres:18-trixie` | DB (agents, encrypted secrets, audit logs) |
+| PostgreSQL | `postgres:18-alpine` | DB (agents, encrypted secrets, audit logs) |
 | onecli | `ghcr.io/onecli/onecli:latest` | App; `domainKey: PUBLIC_DOMAIN` |
 
-> **postgres 18+ volume rule:** 18+ moved PGDATA to `/var/lib/postgresql/<major>/docker`, so the `pg-data` volume **must** mount at the parent `/var/lib/postgresql` (NOT `/var/lib/postgresql/data` — that path makes the image refuse to start with *"there appears to be PostgreSQL data in: /var/lib/postgresql/data (unused mount/volume)"*, docker-library/postgres#37/#1259). `18-trixie` = Debian 13 base (the 18 default; alpine is deprecated-ish for this image). Do not mount at the old data path.
+> **postgres 18+ volume rule:** 18+ moved PGDATA to `/var/lib/postgresql/<major>/docker`, so the `pg-data` volume **must** mount at the parent `/var/lib/postgresql` (NOT `/var/lib/postgresql/data` — that path makes the image refuse to start with *"there appears to be PostgreSQL data in: /var/lib/postgresql/data (unused mount/volume)"*, docker-library/postgres#37/#1259). Do not mount at the old data path.
+>
+> **Use alpine, not trixie (hard-won):** the official onecli `docker/docker-compose.yml` pins `postgres:18-alpine`. We previously used `18-trixie` (the 18 default base), but OneCLI's fresh-DB Prisma `migrate deploy` fails on trixie with `P3009` on the `1_add_audit_source` migration (while `0_init` is recorded as applied → permanent `P3008`/`P3009` crash loop). On `18-alpine` the same migrations apply cleanly (`All migrations have been successfully applied`). Pinned by e2e retest 2026-08-01. Stay on alpine unless the official compose changes.
 
 ### Single image, two processes, two ports
 
@@ -87,6 +89,7 @@ domainKey:
 
 - `APP_URL` / `NEXTAUTH_URL` → `https://${ZEABUR_WEB_DOMAIN}` (dashboard domain)
 - `GATEWAY_API_URL` → `https://${GATEWAY_DOMAIN}` (the gateway's own domain — **no `:10255`**; the domain gives it clean HTTPS)
+- `INTERNAL_API_URL` → `http://localhost:10254` — **must be set** (matches official docker-compose). The gateway reaches the Node API over loopback (both run in the one container). Without it, the image falls back to `APP_URL` (public) and routes internal vault calls out over the internet, which breaks. The official compose sets this explicitly for exactly this reason.
 
 Agents call the gateway at `https://<GATEWAY_DOMAIN>/v1/chat/completions` with `Authorization: Bearer <agent-access-token>`. The dashboard injects `GATEWAY_API_URL` into the page as `window.__GATEWAY_API_URL__`.
 
