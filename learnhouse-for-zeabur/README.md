@@ -32,16 +32,17 @@ The LearnHouse app image bundles an internal nginx (listening on port 80) that r
 | Variable | Type | Description |
 |----------|------|-------------|
 | PUBLIC_DOMAIN | Domain | Your LearnHouse instance domain (auto-assigned by Zeabur) |
-| ADMIN_EMAIL | String | Email for the initial admin account |
-| ADMIN_PASSWORD | Password | Password for the initial admin account |
+
+Only the domain is required — the admin account is created automatically (`admin@<your-domain>`, password auto-generated, see below).
 
 ## First Login
 
 1. Wait 2-3 minutes for all services to start (check LearnHouse service health in Zeabur Dashboard)
 2. Open your domain in a browser
 3. Click **Sign In**
-4. Log in with the admin email and password configured during deployment
-5. Start creating courses!
+4. Log in with **`admin@<your-domain>`** (e.g. `admin@learnhouse-abc123.zeabur.app`) and the **auto-generated password**
+5. Find the auto-generated password in **Zeabur Dashboard → LearnHouse service → Environment Variables → `PASSWORD`**
+6. Start creating courses! (You can change the admin email/password later in LearnHouse settings)
 
 > **Note:** You may see a brief "Bad Gateway" error in the logs during startup — this is normal. The Next.js frontend starts faster than the FastAPI backend, so the first SSR request may hit the backend before it's ready. It resolves within a few seconds.
 
