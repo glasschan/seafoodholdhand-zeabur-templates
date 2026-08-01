@@ -14,7 +14,7 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 | Service | Image | Role |
 |---------|-------|------|
-| PostgreSQL | `pgvector/pgvector:pg16` | DB (pgvector required for AI features — **not** standard postgres) |
+| PostgreSQL | `pgvector/pgvector:pg18-trixie` | DB (pgvector required for AI features — **not** standard postgres) |
 | Valkey | `valkey/valkey:9-alpine` | Cache/sessions (Redis-compatible, BSD-3 fork) |
 | Learnhouse | `ghcr.io/learnhouse/app:latest` | All-in-one app; `domainKey: PUBLIC_DOMAIN` |
 

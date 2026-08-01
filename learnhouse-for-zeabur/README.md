@@ -19,7 +19,7 @@ One-click deploy [LearnHouse](https://github.com/learnhouse/learnhouse) on Zeabu
 
 | Service | Image | Purpose |
 |---------|-------|---------|
-| PostgreSQL 16 | `pgvector/pgvector:pg16` | Database for courses, users, content (with vector extension for AI) |
+| PostgreSQL 18 | `pgvector/pgvector:pg18-trixie` | Database for courses, users, content (with vector extension for AI) |
 | Valkey 9 | `valkey/valkey:9-alpine` | Caching and session management (open-source Redis fork) |
 | LearnHouse App | `ghcr.io/learnhouse/app:latest` | All-in-one: frontend + backend + collab + nginx |
 
@@ -82,7 +82,7 @@ Customize these environment variables in the Zeabur Dashboard under the **learnh
 - The LearnHouse image uses a **runtime config injection** mechanism (`server-wrapper.js`) that reads `NEXT_PUBLIC_*` environment variables at startup and injects them into the Next.js frontend. This means you can change these values without rebuilding the image.
 - Content uploads are stored in the container filesystem by default (`LEARNHOUSE_CONTENT_DELIVERY_TYPE=filesystem`). For production use with persistent storage, consider switching to S3-compatible storage.
 - The collaboration server uses WebSocket via the `/collab` path. Zeabur's load balancer supports WebSocket upgrades, so real-time collaboration (boards, live editing) works out of the box.
-- PostgreSQL uses `pgvector/pgvector:pg16` (not standard PostgreSQL) because LearnHouse requires the `vector` extension for AI features.
+- PostgreSQL uses `pgvector/pgvector:pg18-trixie` (not standard PostgreSQL) because LearnHouse requires the `vector` extension for AI features.
 - Redis is replaced with **Valkey** (BSD-3 licensed, fully Redis-compatible). The internal DNS hostname is `valkey`, so Redis connection strings use `redis://valkey:6379`.
 
 ---

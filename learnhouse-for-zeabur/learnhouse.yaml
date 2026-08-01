@@ -105,7 +105,11 @@ spec:
       template: PREBUILT_V2
       spec:
         source:
-          image: pgvector/pgvector:pg16
+          # pgvector on postgres:18 (bumped from 16). 18+ moved PGDATA to
+          # /var/lib/postgresql/<major>/docker, so the volume mounts at the PARENT
+          # /var/lib/postgresql (the old /var/lib/postgresql/data path makes the
+          # image refuse to start). See docker-library/postgres#1259 / #37.
+          image: pgvector/pgvector:pg18-trixie
         ports:
           - id: database
             port: 5432
@@ -116,7 +120,7 @@ spec:
           port: database
         volumes:
           - id: pg-data
-            dir: /var/lib/postgresql/data
+            dir: /var/lib/postgresql
         env:
           POSTGRES_USER:
             default: learnhouse
