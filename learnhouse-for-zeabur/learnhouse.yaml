@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://schema.zeabur.app/template.json
 apiVersion: zeabur.com/v1
 kind: Template
 metadata:
@@ -11,14 +12,6 @@ spec:
       type: DOMAIN
       name: Domain
       description: Your LearnHouse domain (auto-assigned by Zeabur, customizable)
-    - key: ADMIN_EMAIL
-      type: STRING
-      name: Admin Email
-      description: Email address for the initial admin account
-    - key: ADMIN_PASSWORD
-      type: PASSWORD
-      name: Admin Password
-      description: Password for the initial admin account
   tags:
     - Education
     - LMS
@@ -33,7 +26,7 @@ spec:
     This template includes:
 
     - **LearnHouse App** — all-in-one container with Next.js frontend, FastAPI backend, and real-time collaboration server
-    - **PostgreSQL 16** — database for courses, users, and content
+    - **PostgreSQL 18** — database for courses, users, and content (with pgvector extension for AI)
     - **Redis** — caching and session management
 
     ## Architecture
@@ -70,9 +63,11 @@ spec:
 
     1. Open `https://your-domain.zeabur.app` in your browser
     2. Click **Sign In**
-    3. Log in with the admin email you configured and the auto-generated password
-    4. Find your password in Zeabur Dashboard → LearnHouse service → Environment Variables → `PASSWORD`
+    3. Log in with **`admin@<your-domain>`** (e.g. `admin@learnhouse-abc123.zeabur.app` — the domain you deployed to) and the **auto-generated password**
+    4. Find the auto-generated password in **Zeabur Dashboard → LearnHouse service → Environment Variables → `PASSWORD`**
     5. Start creating your first course!
+
+    > You can change the admin email and password later from the LearnHouse settings page.
 
     ## Post-Deployment Configuration (Optional)
 
@@ -105,14 +100,46 @@ spec:
       template: PREBUILT_V2
       spec:
         source:
-          image: pgvector/pgvector:pg16
+          # pgvector on postgres:18 (bumped from 16). 18+ moved PGDATA to
+          # /var/lib/postgresql/<major>/docker, so the volume mounts at the PARENT
+          # /var/lib/postgresql (the old /var/lib/postgresql/data path makes the
+          # image refuse to start). See docker-library/postgres#1259 / #37.
+          image: pgvector/pgvector:pg18-trixie
         ports:
           - id: database
             port: 5432
             type: TCP
+        # Gates the Learnhouse app so it doesn't race the DB on startup.
+        healthCheck:
+          type: TCP
+          port: database
         volumes:
           - id: pg-data
-            dir: /var/lib/postgresql/data
+            dir: /var/lib/postgresql
+        instructions:
+          - type: TEXT
+            title: Connection String
+            content: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${PORT_FORWARDED_HOSTNAME}:${DATABASE_PORT_FORWARDED_PORT}/${POSTGRES_DB}
+          - type: PASSWORD
+            title: PostgreSQL password
+            content: ${POSTGRES_PASSWORD}
+            category: Credentials
+          - type: TEXT
+            title: PostgreSQL username
+            content: ${POSTGRES_USER}
+            category: Credentials
+          - type: TEXT
+            title: PostgreSQL database
+            content: ${POSTGRES_DB}
+            category: Credentials
+          - type: TEXT
+            title: PostgreSQL host
+            content: ${PORT_FORWARDED_HOSTNAME}
+            category: Hostname & Port
+          - type: TEXT
+            title: PostgreSQL port
+            content: ${DATABASE_PORT_FORWARDED_PORT}
+            category: Hostname & Port
         env:
           POSTGRES_USER:
             default: learnhouse
@@ -147,6 +174,10 @@ spec:
           - id: redis
             port: 6379
             type: TCP
+        # Gates the Learnhouse app so it doesn't race the cache on startup.
+        healthCheck:
+          type: TCP
+          port: redis
         volumes:
           - id: redis-data
             dir: /data
@@ -168,6 +199,22 @@ spec:
           - id: web
             port: 80
             type: HTTP
+        # Marks the service ready only once nginx:80 is listening.
+        healthCheck:
+          type: TCP
+          port: web
+        instructions:
+          - type: TEXT
+            title: Dashboard URL
+            content: ${ZEABUR_WEB_URL}
+          - type: TEXT
+            title: Admin Email
+            content: admin@${ZEABUR_WEB_DOMAIN}
+            category: Credentials
+          - type: PASSWORD
+            title: Admin Password (auto-generated)
+            content: ${PASSWORD}
+            category: Credentials
         env:
           # ── Container Config ──
           HOSTNAME:
@@ -228,12 +275,13 @@ spec:
             default: redis://valkey:6379
             expose: false
 
-          # ── Backend: Initial Setup ──
+          # ── Backend: Initial Setup (zero-config — admin email is derived from
+          #    the deploy domain, admin password is Zeabur's auto-generated secret) ──
           LEARNHOUSE_INITIAL_ADMIN_EMAIL:
-            default: ${ADMIN_EMAIL}
+            default: admin@${ZEABUR_WEB_DOMAIN}
             expose: false
           LEARNHOUSE_INITIAL_ADMIN_PASSWORD:
-            default: ${ADMIN_PASSWORD}
+            default: ${PASSWORD}
             expose: false
           LEARNHOUSE_INITIAL_ORG_NAME:
             default: My Organization
@@ -318,14 +366,6 @@ localization:
         type: DOMAIN
         name: 網域
         description: 你的 LearnHouse 網域（Zeabur 自動分配，可自訂）
-      - key: ADMIN_EMAIL
-        type: STRING
-        name: 管理員電郵
-        description: 初始管理員帳號的電子郵件
-      - key: ADMIN_PASSWORD
-        type: PASSWORD
-        name: 管理員密碼
-        description: 初始管理員帳號的密碼
     readme: |-
       # LearnHouse — 開源學習平台（由 SEAFOODHOLDHAND 建立）
 
@@ -334,7 +374,7 @@ localization:
       此模板包含：
 
       - **LearnHouse 應用** — 整合式容器，包含 Next.js 前端、FastAPI 後端和即時協作伺服器
-      - **PostgreSQL 16** — 課程、用戶和內容的資料庫
+      - **PostgreSQL 18** — 課程、用戶和內容的資料庫
       - **Valkey 9** — 快取和會話管理（開源 Redis 替代品）
 
       ## 架構
@@ -365,8 +405,11 @@ localization:
 
       1. 在瀏覽器開啟 `https://your-domain.zeabur.app`
       2. 點擊 **登入**
-      3. 使用設定期間配置的管理員電郵和密碼登入
-      4. 開始建立你的第一個課程！
+      3. 使用 **`admin@<你的網域>`**（例如 `admin@learnhouse-abc123.zeabur.app`，即你部署到的網域）和**自動產生的密碼**登入
+      4. 在 **Zeabur 控制台 → LearnHouse 服務 → 環境變數 → `PASSWORD`** 找到自動產生的密碼
+      5. 開始建立你的第一個課程！
+
+      > 之後你可以從 LearnHouse 設定頁面修改管理員電郵和密碼。
 
       ## 部署後配置（可選）
 
@@ -397,14 +440,6 @@ localization:
         type: DOMAIN
         name: 域名
         description: 你的 LearnHouse 域名（Zeabur 自动分配，可自定义）
-      - key: ADMIN_EMAIL
-        type: STRING
-        name: 管理员邮箱
-        description: 初始管理员账号的电子邮件地址
-      - key: ADMIN_PASSWORD
-        type: PASSWORD
-        name: 管理员密码
-        description: 初始管理员账号的密码
     readme: |-
       # LearnHouse — 开源学习平台（由 SEAFOODHOLDHAND 创建）
 
@@ -413,7 +448,7 @@ localization:
       此模板包含：
 
       - **LearnHouse 应用** — 集成式容器，包含 Next.js 前端、FastAPI 后端和实时协作服务器
-      - **PostgreSQL 16** — 课程、用户和内容的数据库
+      - **PostgreSQL 18** — 课程、用户和内容的数据库
       - **Valkey 9** — 缓存和会话管理（开源 Redis 替代品）
 
       ## 架构
@@ -442,8 +477,11 @@ localization:
 
       1. 在浏览器打开 `https://your-domain.zeabur.app`
       2. 点击 **登录**
-      3. 使用设置期间配置的管理员邮箱和密码登录
-      4. 开始创建你的第一个课程！
+      3. 使用 **`admin@<你的域名>`**（例如 `admin@learnhouse-abc123.zeabur.app`，即你部署到的域名）和**自动生成的密码**登录
+      4. 在 **Zeabur 控制台 → LearnHouse 服务 → 环境变量 → `PASSWORD`** 找到自动生成的密码
+      5. 开始创建你的第一个课程！
+
+      > 之后你可以从 LearnHouse 设置页面修改管理员邮箱和密码。
 
       ## 部署后配置（可选）
 
@@ -474,14 +512,6 @@ localization:
         type: DOMAIN
         name: ドメイン
         description: LearnHouse の公開ドメイン（Zeabur が自動割り当て、カスタマイズ可能）
-      - key: ADMIN_EMAIL
-        type: STRING
-        name: 管理者メールアドレス
-        description: 初期管理者アカウントのメールアドレス
-      - key: ADMIN_PASSWORD
-        type: PASSWORD
-        name: 管理者パスワード
-        description: 初期管理者アカウントのパスワード
     readme: |-
       # LearnHouse — 次世代オープンソース学習プラットフォーム（SEAFOODHOLDHAND 作成）
 
@@ -490,7 +520,7 @@ localization:
       このテンプレートには以下が含まれます：
 
       - **LearnHouse アプリ** — Next.js フロントエンド + FastAPI バックエンド + リアルタイムコラボレーションサーバーのオールインワンコンテナ
-      - **PostgreSQL 16** — コース、ユーザー、コンテンツ用データベース（pgvector 拡張付き）
+      - **PostgreSQL 18** — コース、ユーザー、コンテンツ用データベース（pgvector 拡張付き）
       - **Valkey 9** — キャッシュとセッション管理（Redis 互換オープンソース代替）
 
       ## アーキテクチャ
@@ -519,8 +549,11 @@ localization:
 
       1. ブラウザで `https://your-domain.zeabur.app` を開く
       2. **サインイン** をクリック
-      3. 設定した管理者メールアドレスとパスワードでログイン
-      4. 最初のコースを作成しよう！
+      3. **`admin@<あなたのドメイン>`**（例：`admin@learnhouse-abc123.zeabur.app` — デプロイ先のドメイン）と**自動生成されたパスワード**でログイン
+      4. 自動生成されたパスワードは **Zeabur ダッシュボード → LearnHouse サービス → 環境変数 → `PASSWORD`** で確認
+      5. 最初のコースを作成しよう！
+
+      > 管理者メールアドレスとパスワードは、後から LearnHouse の設定ページで変更できます。
 
       ## デプロイ後の設定（オプション）
 
@@ -551,14 +584,6 @@ localization:
         type: DOMAIN
         name: Domain
         description: Domain instance LearnHouse Anda (otomatis ditetapkan oleh Zeabur, dapat disesuaikan)
-      - key: ADMIN_EMAIL
-        type: STRING
-        name: Email Admin
-        description: Alamat email untuk akun administrator pertama
-      - key: ADMIN_PASSWORD
-        type: PASSWORD
-        name: Kata Sandi Admin
-        description: Kata sandi untuk akun administrator pertama
     readme: |-
       # LearnHouse — Platform Pembelajaran Sumber Terbuka (dibuat oleh SEAFOODHOLDHAND)
 
@@ -567,7 +592,7 @@ localization:
       Template ini mencakup:
 
       - **Aplikasi LearnHouse** — Kontainer serba dalam satu dengan frontend Next.js, backend FastAPI, dan server kolaborasi real-time
-      - **PostgreSQL 16** — Database untuk kursus, pengguna, dan konten (dengan ekstensi pgvector)
+      - **PostgreSQL 18** — Database untuk kursus, pengguna, dan konten (dengan ekstensi pgvector)
       - **Valkey 9** — Caching dan manajemen sesi (alternatif Redis sumber terbuka)
 
       ## Arsitektur
@@ -596,8 +621,11 @@ localization:
 
       1. Buka `https://your-domain.zeabur.app` di browser
       2. Klik **Masuk**
-      3. Login dengan email dan kata sandi admin yang dikonfigurasi
-      4. Mulai buat kursus pertama Anda!
+      3. Login dengan **`admin@<domain-anda>`** (mis. `admin@learnhouse-abc123.zeabur.app` — domain tempat Anda deploy) dan **kata sandi yang dibuat otomatis**
+      4. Temukan kata sandi otomatis di **Dasbor Zeabur → Layanan LearnHouse → Variabel Lingkungan → `PASSWORD`**
+      5. Mulai buat kursus pertama Anda!
+
+      > Anda dapat mengubah email dan kata sandi admin nanti di halaman pengaturan LearnHouse.
 
       ## Konfigurasi Pasca-Deploy (Opsional)
 
@@ -628,14 +656,6 @@ localization:
         type: DOMAIN
         name: Dominio
         description: Dominio de tu instancia de LearnHouse (asignado automáticamente por Zeabur, personalizable)
-      - key: ADMIN_EMAIL
-        type: STRING
-        name: Correo del administrador
-        description: Correo electrónico para la cuenta de administrador inicial
-      - key: ADMIN_PASSWORD
-        type: PASSWORD
-        name: Contraseña del administrador
-        description: Contraseña para la cuenta de administrador inicial
     readme: |-
       # LearnHouse — Plataforma de aprendizaje de código abierto (creado por SEAFOODHOLDHAND)
 
@@ -644,7 +664,7 @@ localization:
       Esta plantilla incluye:
 
       - **Aplicación LearnHouse** — Contenedor todo en uno con frontend Next.js, backend FastAPI y servidor de colaboración en tiempo real
-      - **PostgreSQL 16** — Base de datos para cursos, usuarios y contenido (con extensión pgvector)
+      - **PostgreSQL 18** — Base de datos para cursos, usuarios y contenido (con extensión pgvector)
       - **Valkey 9** — Caché y gestión de sesiones (alternativa Redis de código abierto)
 
       ## Arquitectura
@@ -673,8 +693,11 @@ localization:
 
       1. Abre `https://your-domain.zeabur.app` en el navegador
       2. Haz clic en **Iniciar sesión**
-      3. Inicia sesión con el correo y la contraseña de administrador configurados
-      4. ¡Comienza a crear tu primer curso!
+      3. Inicia sesión con **`admin@<tu-dominio>`** (p. ej. `admin@learnhouse-abc123.zeabur.app` — el dominio donde desplegaste) y la **contraseña generada automáticamente**
+      4. Encuentra la contraseña generada en **Panel de Zeabur → Servicio LearnHouse → Variables de entorno → `PASSWORD`**
+      5. ¡Comienza a crear tu primer curso!
+
+      > Puedes cambiar el correo y la contraseña del administrador más tarde en la página de configuración de LearnHouse.
 
       ## Configuración post-despliegue (opcional)
 

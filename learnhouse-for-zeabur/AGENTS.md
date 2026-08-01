@@ -14,7 +14,7 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 | Service | Image | Role |
 |---------|-------|------|
-| PostgreSQL | `pgvector/pgvector:pg16` | DB (pgvector required for AI features — **not** standard postgres) |
+| PostgreSQL | `pgvector/pgvector:pg18-trixie` | DB (pgvector required for AI features — **not** standard postgres) |
 | Valkey | `valkey/valkey:9-alpine` | Cache/sessions (Redis-compatible, BSD-3 fork) |
 | Learnhouse | `ghcr.io/learnhouse/app:latest` | All-in-one app; `domainKey: PUBLIC_DOMAIN` |
 
@@ -45,9 +45,13 @@ The image runs `server-wrapper.js` which reads `NEXT_PUBLIC_*` env vars at conta
 
 `LEARNHOUSE_API_URL: http://localhost:9000` — server-side rendering hits the backend directly inside the container, bypassing the internal nginx. Keep this as localhost, not the public domain.
 
-### Admin seeding
+### Admin seeding (zero-config)
 
-First-run admin is seeded from `LEARNHOUSE_INITIAL_ADMIN_EMAIL` (`${ADMIN_EMAIL}`) and `LEARNHOUSE_INITIAL_ADMIN_PASSWORD` (`${ADMIN_PASSWORD}`) template vars. Default org slug is `default`.
+First-run admin is seeded from env defaults — **no deployer input required** (`spec.variables` contains only `PUBLIC_DOMAIN`):
+- `LEARNHOUSE_INITIAL_ADMIN_EMAIL` → `admin@${ZEABUR_WEB_DOMAIN}` (derived from the deploy domain, documented in the readme)
+- `LEARNHOUSE_INITIAL_ADMIN_PASSWORD` → `${PASSWORD}` (Zeabur auto-generated secret)
+
+Default org slug is `default`. The Learnhouse service surfaces **instructions**: Dashboard URL, Admin Email, and the auto-generated Admin Password. The PostgreSQL service surfaces DB connection instructions (same shape as Multica/n8n).
 
 ### Startup behavior
 

@@ -19,7 +19,7 @@ One-click deploy [LearnHouse](https://github.com/learnhouse/learnhouse) on Zeabu
 
 | Service | Image | Purpose |
 |---------|-------|---------|
-| PostgreSQL 16 | `pgvector/pgvector:pg16` | Database for courses, users, content (with vector extension for AI) |
+| PostgreSQL 18 | `pgvector/pgvector:pg18-trixie` | Database for courses, users, content (with vector extension for AI) |
 | Valkey 9 | `valkey/valkey:9-alpine` | Caching and session management (open-source Redis fork) |
 | LearnHouse App | `ghcr.io/learnhouse/app:latest` | All-in-one: frontend + backend + collab + nginx |
 
@@ -32,16 +32,17 @@ The LearnHouse app image bundles an internal nginx (listening on port 80) that r
 | Variable | Type | Description |
 |----------|------|-------------|
 | PUBLIC_DOMAIN | Domain | Your LearnHouse instance domain (auto-assigned by Zeabur) |
-| ADMIN_EMAIL | String | Email for the initial admin account |
-| ADMIN_PASSWORD | Password | Password for the initial admin account |
+
+Only the domain is required — the admin account is created automatically (`admin@<your-domain>`, password auto-generated, see below).
 
 ## First Login
 
 1. Wait 2-3 minutes for all services to start (check LearnHouse service health in Zeabur Dashboard)
 2. Open your domain in a browser
 3. Click **Sign In**
-4. Log in with the admin email and password configured during deployment
-5. Start creating courses!
+4. Log in with **`admin@<your-domain>`** (e.g. `admin@learnhouse-abc123.zeabur.app`) and the **auto-generated password**
+5. Find the auto-generated password in **Zeabur Dashboard → LearnHouse service → Environment Variables → `PASSWORD`**
+6. Start creating courses! (You can change the admin email/password later in LearnHouse settings)
 
 > **Note:** You may see a brief "Bad Gateway" error in the logs during startup — this is normal. The Next.js frontend starts faster than the FastAPI backend, so the first SSR request may hit the backend before it's ready. It resolves within a few seconds.
 
@@ -82,7 +83,7 @@ Customize these environment variables in the Zeabur Dashboard under the **learnh
 - The LearnHouse image uses a **runtime config injection** mechanism (`server-wrapper.js`) that reads `NEXT_PUBLIC_*` environment variables at startup and injects them into the Next.js frontend. This means you can change these values without rebuilding the image.
 - Content uploads are stored in the container filesystem by default (`LEARNHOUSE_CONTENT_DELIVERY_TYPE=filesystem`). For production use with persistent storage, consider switching to S3-compatible storage.
 - The collaboration server uses WebSocket via the `/collab` path. Zeabur's load balancer supports WebSocket upgrades, so real-time collaboration (boards, live editing) works out of the box.
-- PostgreSQL uses `pgvector/pgvector:pg16` (not standard PostgreSQL) because LearnHouse requires the `vector` extension for AI features.
+- PostgreSQL uses `pgvector/pgvector:pg18-trixie` (not standard PostgreSQL) because LearnHouse requires the `vector` extension for AI features.
 - Redis is replaced with **Valkey** (BSD-3 licensed, fully Redis-compatible). The internal DNS hostname is `valkey`, so Redis connection strings use `redis://valkey:6379`.
 
 ---
