@@ -17,7 +17,7 @@ One-click deploy [OneCLI](https://github.com/onecli/onecli) on Zeabur — the op
 
 | Service | Image | Purpose |
 |---------|-------|---------|
-| PostgreSQL 17 | `postgres:17-alpine` | Database for agents, encrypted secrets, audit logs |
+| PostgreSQL 18 | `postgres:18-trixie` | Database for agents, encrypted secrets, audit logs |
 | OneCLI App | `ghcr.io/onecli/onecli:latest` | All-in-one: Next.js dashboard + Rust gateway |
 
 The OneCLI app image bundles:

@@ -143,12 +143,15 @@ spec:
       template: PREBUILT_V2
       spec:
         source:
-          # Pinned to 17: postgres:18+ changed its data-dir layout and refuses to
-          # start when a volume is mounted at /var/lib/postgresql/data (crash-loops
-          # with "there appears to be PostgreSQL data in: /var/lib/postgresql/data
-          # (unused mount/volume)"). See docker-library/postgres#37. 17 uses the
-          # classic layout that matches the volume below.
-          image: postgres:17-alpine
+          # postgres:18+ changed its data-dir layout: PGDATA defaults to
+          # /var/lib/postgresql/<major>/docker, so the volume must be mounted at
+          # /var/lib/postgresql (parent), NOT /var/lib/postgresql/data — mounting
+          # the old path makes the image refuse to start ("there appears to be
+          # PostgreSQL data in: /var/lib/postgresql/data"). The parent mount also
+          # keeps pg_upgrade --link possible across future majors. See
+          # docker-library/postgres#1259 / #37. trixie (Debian 13) is the default
+          # base for 18; alpine variants are deprecated-ish for this image.
+          image: postgres:18-trixie
         ports:
           - id: database
             port: 5432
@@ -160,7 +163,7 @@ spec:
           port: database
         volumes:
           - id: pg-data
-            dir: /var/lib/postgresql/data
+            dir: /var/lib/postgresql
         instructions:
           - title: PostgreSQL connection string (internal)
             content: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@${CONTAINER_HOSTNAME}:${DATABASE_PORT}/${POSTGRES_DB}

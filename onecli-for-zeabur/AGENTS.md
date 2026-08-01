@@ -14,10 +14,10 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 | Service | Image | Role |
 |---------|-------|------|
-| PostgreSQL | `postgres:17-alpine` | DB (agents, encrypted secrets, audit logs) |
+| PostgreSQL | `postgres:18-trixie` | DB (agents, encrypted secrets, audit logs) |
 | onecli | `ghcr.io/onecli/onecli:latest` | App; `domainKey: PUBLIC_DOMAIN` |
 
-> **Pinned to `postgres:17-alpine`, not 18.** `postgres:18+` changed its data-dir layout (version-specific subdirectory) and **crash-loops** when a volume is mounted at `/var/lib/postgresql/data` — it refuses to start with *"there appears to be PostgreSQL data in: /var/lib/postgresql/data (unused mount/volume)"* (docker-library/postgres#37). 17 uses the classic layout that matches the `pg-data` volume. Do not bump to 18 without also changing the volume path.
+> **postgres 18+ volume rule:** 18+ moved PGDATA to `/var/lib/postgresql/<major>/docker`, so the `pg-data` volume **must** mount at the parent `/var/lib/postgresql` (NOT `/var/lib/postgresql/data` — that path makes the image refuse to start with *"there appears to be PostgreSQL data in: /var/lib/postgresql/data (unused mount/volume)"*, docker-library/postgres#37/#1259). `18-trixie` = Debian 13 base (the 18 default; alpine is deprecated-ish for this image). Do not mount at the old data path.
 
 ### Single image, two processes, two ports
 
