@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=https://schema.zeabur.app/template.json
 apiVersion: zeabur.com/v1
 kind: Template
 metadata:
@@ -50,6 +51,12 @@ spec:
     The worker + task runner setup ensures your automation tasks are processed reliably and securely.
 
     ## Update Log
+
+    ### 2026-07-31
+    - Added healthChecks to PostgreSQL, Redis, N8N, and Worker so services wait for their dependencies before starting (no more startup race)
+    - Upgraded PostgreSQL to 18 (`postgres:18` — volume now mounts at `/var/lib/postgresql` for the new data-dir layout)
+    - The N8N encryption key is no longer shown in the deploy instructions (kept secret — anyone holding it can decrypt all workflow credentials; find it under the N8N service's environment variables if you ever need it)
+    - Removed the stale `TASK_RUNNERS_AUTH_TOKEN` variable from the localized setup screens (the token is auto-generated and shared between services automatically)
 
     ### 2026-03-23
     - Fixed service dependencies placement to comply with Zeabur template schema (moved from inside `spec` to service level), ensuring correct startup ordering
@@ -212,9 +219,12 @@ spec:
           - id: data
             dir: /root/.n8n
         instructions:
+          # The encryption key stays hidden — anyone holding it can decrypt all
+          # workflow credentials in the n8n DB. Find it (if ever needed) under the
+          # N8N service's environment variables, not here.
           - type: PASSWORD
-            title: N8N ENCRYPTION KEY
-            content: ${N8N_ENCRYPTION_KEY}
+            title: N8N ENCRYPTION KEY (auto-generated, kept secret)
+            content: "***"
             category: Credentials
           - type: PASSWORD
             title: N8N RUNNERS AUTH TOKEN
@@ -472,10 +482,6 @@ localization:
         type: DOMAIN
         name: 網域
         description: 你想將 N8N 綁在哪個網域上？
-      - key: TASK_RUNNERS_AUTH_TOKEN
-        type: PASSWORD
-        name: 任務執行器認證令牌
-        description: 任務執行器認證的共享密鑰（若為空則自動生成）
     readme: |-
       # N8N v2 搭配工作程序與任務執行器 (create by SEAFOODHOLDHAND)
 
@@ -509,6 +515,12 @@ localization:
       工作程序 + 任務執行器設置確保您的自動化任務得到可靠且安全的處理。
 
       ## 更新日誌
+
+      ### 2026-07-31
+      - 為 PostgreSQL、Redis、N8N 和工作程序新增 healthCheck，確保服務會先等待相依服務就緒再啟動（不再有啟動競態）
+      - 升級 PostgreSQL 至 18（`postgres:18` — 因應新版 data-dir 結構，volume 改掛載於 `/var/lib/postgresql`）
+      - N8N 加密金鑰不再顯示於部署說明（保持隱密 — 持有它即可解密工作流程中的所有憑證；如有需要，可在 N8N 服務的環境變數中找到）
+      - 從本地化設定畫面移除過時的 `TASK_RUNNERS_AUTH_TOKEN` 變數（此令牌會自動產生，並在服務之間自動共用）
 
       ### 2026-03-23
       - 修正服務依賴項位置，符合 Zeabur 模板規範（從 `spec` 內部移至服務層級），確保正確的啟動順序
@@ -550,10 +562,6 @@ localization:
         type: DOMAIN
         name: ドメイン
         description: N8N インスタンスに使用したいドメインは何ですか？
-      - key: TASK_RUNNERS_AUTH_TOKEN
-        type: PASSWORD
-        name: タスクランナー認証トークン
-        description: タスクランナー認証の共有シークレット（空の場合は自動生成）
     readme: |-
       # N8N v2 with Worker & Task Runners (create by SEAFOODHOLDHAND)
 
@@ -587,6 +595,12 @@ localization:
       ワーカーとタスクランナーのセットアップにより、自動化タスクが確実かつ安全に処理されます。
 
       ## アップデート履歴
+
+      ### 2026-07-31
+      - PostgreSQL、Redis、N8N、ワーカーに healthCheck を追加し、依存サービスが起動するまで待機するよう修正（起動時の競合を防止）
+      - PostgreSQL を 18 にアップグレード（`postgres:18` — 新しい data-dir 構成のため、ボリュームは `/var/lib/postgresql` にマウント）
+      - N8N 暗号化キーはデプロイ時の説明に表示されなくなりました（秘匿保持 — このキーがあればワークフロー内の認証情報を復号できます。必要な場合は N8N サービスの環境変数で確認できます）
+      - ローカライズ設定画面から古い `TASK_RUNNERS_AUTH_TOKEN` 変数を削除（トークンは自動生成され、サービス間で自動共有されます）
 
       ### 2026-03-23
       - サービス依存関係の配置を Zeabur テンプレートスキーマに準拠するよう修正（`spec` 内部からサービスレベルに移動）、正しい起動順序を確保
@@ -628,10 +642,6 @@ localization:
         type: DOMAIN
         name: 域名
         description: 你想将 N8N 绑定在哪个域名上？
-      - key: TASK_RUNNERS_AUTH_TOKEN
-        type: PASSWORD
-        name: 任务运行器认证令牌
-        description: 任务运行器认证的共享密钥（如果为空则自动生成）
     readme: |-
       # N8N v2 搭配工作进程与任务运行器 (create by SEAFOODHOLDHAND)
 
@@ -665,6 +675,12 @@ localization:
       工作进程 + 任务运行器设置确保您的自动化任务得到可靠且安全的处理。
 
       ## 更新日志
+
+      ### 2026-07-31
+      - 为 PostgreSQL、Redis、N8N 和工作进程新增 healthCheck，确保服务会先等待依赖服务就绪再启动（不再有启动竞态）
+      - 升级 PostgreSQL 至 18（`postgres:18` — 因应新版 data-dir 结构，volume 改挂载于 `/var/lib/postgresql`）
+      - N8N 加密密钥不再显示于部署说明（保持隐秘 — 持有它即可解密工作流中的所有凭据；如有需要，可在 N8N 服务的环境变量中找到）
+      - 从本地化设置画面移除过时的 `TASK_RUNNERS_AUTH_TOKEN` 变量（此令牌会自动生成，并在服务之间自动共享）
 
       ### 2026-03-23
       - 修正服务依赖项位置，符合 Zeabur 模板规范（从 `spec` 内部移至服务层级），确保正确的启动顺序
