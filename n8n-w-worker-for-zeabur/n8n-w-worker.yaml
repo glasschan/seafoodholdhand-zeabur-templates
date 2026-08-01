@@ -211,10 +211,14 @@ spec:
           - id: taskbroker
             port: 5679
             type: TCP
-        # Gates dependents (Worker, N8N-Runners) so the task broker is up first.
+        # Gates dependents (Worker, N8N-Runners). Healthcheck on the web port
+        # (5678), NOT the taskbroker (5679) — n8n:stable 2.32.7 doesn't make the
+        # taskbroker port pass a k8s startup probe in time, which crash-loops
+        # the pod even though the editor is up. The web port coming up means
+        # migrations finished and the instance is fully booted.
         healthCheck:
           type: TCP
-          port: taskbroker
+          port: web
         volumes:
           - id: data
             dir: /root/.n8n

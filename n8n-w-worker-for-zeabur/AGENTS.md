@@ -23,6 +23,8 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 N8N exposes two ports: `web` (5678 HTTP) and `taskbroker` (5679 TCP). Worker also exposes `taskbroker` (5679).
 
+> **N8N healthCheck uses the `web` port, NOT `taskbroker` (hard-won).** n8n:stable 2.32.7 doesn't make the taskbroker (5679) pass a k8s startup probe in time — the pod gets SIGTERM'd and crash-loops even though the editor is already up (`Editor is now accessible`). Healthcheck on `web` (5678) means migrations finished and the instance is fully booted, which is the right gate for Worker/Runners. Pinned by e2e test 2026-08-01. The Worker's healthCheck stays on its `taskbroker` port (that one does come up fine and gates Worker-Runners).
+
 ### Task runner architecture (hard-won split)
 
 Each n8n instance needs its **own** dedicated runner — do not collapse back into a single `Runners` service:
