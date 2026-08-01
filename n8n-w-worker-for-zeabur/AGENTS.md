@@ -14,7 +14,7 @@ Owned by SEAFOODHOLDHAND. Repo-wide rules live in the root `AGENTS.md`.
 
 | Service | Image | Role |
 |---------|-------|------|
-| PostgreSQL | `postgres:17` | DB |
+| PostgreSQL | `postgres:18` | DB |
 | Redis | `redis:7-alpine` | Queue (BullMQ) |
 | N8N | `n8nio/n8n:stable` | Main instance — `domainKey: PUBLIC_DOMAIN` |
 | Worker | `n8nio/n8n:stable` (`n8n worker`) | Background task processing |
