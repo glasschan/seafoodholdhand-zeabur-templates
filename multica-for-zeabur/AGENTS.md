@@ -16,7 +16,7 @@ Owned by SEAFOODHOLDHAND. Sibling to the other `*-for-zeabur/` template folders;
 [Zeabur LB] → Caddy Gateway (:3000, domainKey: PUBLIC_DOMAIN)
                    ├─ /health /readyz /ws /api/* /auth/* /uploads/*  → backend:8080
                    └─ /*                                                        → frontend:3000
-PostgreSQL 17 (pgvector) ← backend
+PostgreSQL 18 (pgvector) ← backend
 ```
 
 Dependency chain (note: `dependencies:` stays at service level, never inside `spec:`):

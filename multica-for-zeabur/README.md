@@ -17,7 +17,7 @@ One-click deploy [Multica](https://github.com/multica-ai/multica) on Zeabur.
                    └─ /*          → frontend:3000
 ```
 
-4 services: PostgreSQL 17 (pgvector) → Backend (Go) → Frontend (Next.js) → Caddy Gateway
+4 services: PostgreSQL 18 (pgvector) → Backend (Go) → Frontend (Next.js) → Caddy Gateway
 
 ## Why Caddy?
 

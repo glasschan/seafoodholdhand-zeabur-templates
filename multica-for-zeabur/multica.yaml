@@ -34,7 +34,7 @@ spec:
 
     - **Multica Backend** — Go API + WebSocket server
     - **Multica Frontend** — Next.js web application
-    - **PostgreSQL 17 + pgvector** — database with vector extension
+    - **PostgreSQL 18 + pgvector** — database with vector extension
     - **Caddy Gateway** — reverse proxy for unified access (API, WebSocket, and web)
 
     ## Features
@@ -82,7 +82,11 @@ spec:
       template: PREBUILT_V2
       spec:
         source:
-          image: pgvector/pgvector:pg17
+          # pgvector on postgres:18. 18+ moved PGDATA to /var/lib/postgresql/<major>/
+          # docker, so the volume mounts at the PARENT /var/lib/postgresql (the old
+          # /var/lib/postgresql/data path makes the image refuse to start). See
+          # docker-library/postgres#1259 / #37. pg18-trixie = Debian 13 base.
+          image: pgvector/pgvector:pg18-trixie
           command:
             - docker-entrypoint.sh
             - -c
@@ -97,7 +101,7 @@ spec:
           port: database
         volumes:
           - id: data
-            dir: /var/lib/postgresql/data
+            dir: /var/lib/postgresql
         instructions:
           - type: TEXT
             title: Connection String
@@ -126,9 +130,6 @@ spec:
             content: ${DATABASE_PORT_FORWARDED_PORT}
             category: Hostname & Port
         env:
-          PGDATA:
-            default: /var/lib/postgresql/data/pgdata
-            expose: false
           POSTGRES_CONNECTION_STRING:
             default: postgresql://${POSTGRES_USERNAME}:***@${POSTGRES_HOST}:${POSTGRES_PORT}/${POSTGRES_DATABASE}
             expose: false
@@ -316,7 +317,7 @@ localization:
 
       - **Multica 后端** — Go API + WebSocket 服务器
       - **Multica 前端** — Next.js 网页应用
-      - **PostgreSQL 17 + pgvector** — 带向量扩展的数据库
+      - **PostgreSQL 18 + pgvector** — 带向量扩展的数据库
       - **Caddy 网关** — 反向代理，统一访问（API、WebSocket 和网页）
 
       ## 功能特点
@@ -383,7 +384,7 @@ localization:
 
       - **Multica 後端** — Go API + WebSocket 伺服器
       - **Multica 前端** — Next.js 網頁應用
-      - **PostgreSQL 17 + pgvector** — 帶向量擴展的資料庫
+      - **PostgreSQL 18 + pgvector** — 帶向量擴展的資料庫
       - **Caddy 閘道** — 反向代理，統一存取（API、WebSocket 和網頁）
 
       ## 功能特點
@@ -450,7 +451,7 @@ localization:
 
       - **Multica バックエンド** — Go API + WebSocket サーバー
       - **Multica フロントエンド** — Next.js ウェブアプリケーション
-      - **PostgreSQL 17 + pgvector** — ベクトル拡張付きデータベース
+      - **PostgreSQL 18 + pgvector** — ベクトル拡張付きデータベース
       - **Caddy ゲートウェイ** — リバースプロキシによる統一アクセス（API、WebSocket、ウェブ）
 
       ## 機能
@@ -517,7 +518,7 @@ localization:
 
       - **Backend Multica** — Go API + server WebSocket
       - **Frontend Multica** — Aplikasi web Next.js
-      - **PostgreSQL 17 + pgvector** — Database dengan ekstensi vektor
+      - **PostgreSQL 18 + pgvector** — Database dengan ekstensi vektor
       - **Gateway Caddy** — Reverse proxy untuk akses terpadu (API, WebSocket, dan web)
 
       ## Fitur
@@ -584,7 +585,7 @@ localization:
 
       - **Backend de Multica** — API en Go + servidor WebSocket
       - **Frontend de Multica** — Aplicación web Next.js
-      - **PostgreSQL 17 + pgvector** — Base de datos con extensión vectorial
+      - **PostgreSQL 18 + pgvector** — Base de datos con extensión vectorial
       - **Gateway Caddy** — Proxy inverso para acceso unificado (API, WebSocket y web)
 
       ## Características
