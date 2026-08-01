@@ -61,6 +61,8 @@ A canonical pattern repeats across templates — `expose: true` vars on the prod
 
 When a secret needs to be shared between services (e.g. `N8N_ENCRYPTION_KEY`), expose it from the producer (`N8N_ENCRYPTION_KEY_WORKER: { default: ${N8N_ENCRYPTION_KEY}, expose: true }`) and consume it on the other side.
 
+`spec.variables` holds only deployer-required inputs (typically the domain) so one-click deploy is truly zero-input. Optional/advanced config — Resend keys (multica), admin credentials (learnhouse), OAuth (onecli) — lives as env defaults (`default: ""` or `${PASSWORD}`) on the owning service, is documented in the readme, and is set from the Zeabur dashboard after deploy.
+
 ## Readme-in-YAML is localized content
 
 The user-facing readme lives **inside the YAML** under `spec.readme` (English) and again under each `localization.<locale>.readme`. There is no separate changelog file — the n8n template keeps its "Update Log" inside `spec.readme`. When you change deploy behavior, update the readme in **every** locale block, not just English.
@@ -163,9 +165,9 @@ Each `*-for-zeabur/` child owns its **per-template contracts**: service inventor
 
 | Folder | Covers |
 |--------|--------|
-| [`multica-for-zeabur/`](./multica-for-zeabur/AGENTS.md) | 4-service Caddy-gateway template; `APP_URL` expose/consume wiring; email-verification login; Multica CLI post-deploy |
-| [`n8n-w-worker-for-zeabur/`](./n8n-w-worker-for-zeabur/AGENTS.md) | 6-service n8n v2 + worker + external task runners; per-instance runner split; `N8N_ENCRYPTION_KEY` / `TASK_RUNNERS_AUTH_TOKEN` secret sharing; in-readme Update Log |
-| [`learnhouse-for-zeabur/`](./learnhouse-for-zeabur/AGENTS.md) | 3-service all-in-one LMS; bundled nginx routing; Valkey-not-Redis (`valkey` DNS hostname); runtime `NEXT_PUBLIC_*` injection; SSR backend bypass; Gemini AI integration |
+| [`multica-for-zeabur/`](./multica-for-zeabur/AGENTS.md) | 4-service Caddy-gateway template; `APP_URL` expose/consume wiring; email-verification login (Resend optional, env default); Multica CLI post-deploy |
+| [`n8n-w-worker-for-zeabur/`](./n8n-w-worker-for-zeabur/AGENTS.md) | 6-service n8n v2 + worker + external task runners; per-instance runner split; `N8N_ENCRYPTION_KEY` / `TASK_RUNNERS_AUTH_TOKEN` secret sharing (encryption key not surfaced in instructions); in-readme Update Log |
+| [`learnhouse-for-zeabur/`](./learnhouse-for-zeabur/AGENTS.md) | 3-service all-in-one LMS; bundled nginx routing; Valkey-not-Redis (`valkey` DNS hostname); runtime `NEXT_PUBLIC_*` injection; SSR backend bypass; Gemini AI integration; auto-generated admin credentials |
 | [`onecli-for-zeabur/`](./onecli-for-zeabur/AGENTS.md) | 2-service credential vault; single-image two-process (:10254 dashboard + :10255 Rust gateway); **two domains via multi-port `domainKey`** (`PUBLIC_DOMAIN`→web, `GATEWAY_DOMAIN`→gateway — the gateway needs its own domain or it's unreachable); `postgres:18-trixie` with volume at parent `/var/lib/postgresql` (18+ layout — see child AGENTS.md); auto-generated encryption-key volume is load-bearing; NextAuth single-user vs. Google OAuth |
 
 All children are leaf folders (no nested DOX files).

@@ -16,7 +16,7 @@ Owned by SEAFOODHOLDHAND. Sibling to the other `*-for-zeabur/` template folders;
 [Zeabur LB] → Caddy Gateway (:3000, domainKey: PUBLIC_DOMAIN)
                    ├─ /health /readyz /ws /api/* /auth/* /uploads/*  → backend:8080
                    └─ /*                                                        → frontend:3000
-PostgreSQL 17 (pgvector) ← backend
+PostgreSQL 18 (pgvector) ← backend
 ```
 
 Dependency chain (note: `dependencies:` stays at service level, never inside `spec:`):
@@ -39,8 +39,10 @@ Backend consumes `${APP_URL}` for `FRONTEND_ORIGIN`, `CORS_ALLOWED_ORIGINS`, `MU
 ### Login flow
 
 Email login → 6-digit verification code. Code delivery:
-- **Resend configured** (`RESEND_API_KEY` + `RESEND_FROM_EMAIL` template vars) → emailed
-- **No Resend** → search Backend service logs for `[DEV] Verification code for`
+- **No Resend (default, zero-config)** → search Backend service logs for `[DEV] Verification code for`
+- **Resend configured** → emailed. `RESEND_API_KEY` + `RESEND_FROM_EMAIL` are **env defaults** (`default: ""`) on the `backend` service, **not** `spec.variables` — set them post-deploy in Dashboard → Backend → Variables, then restart the Backend service.
+
+`spec.variables` contains only `PUBLIC_DOMAIN`. Optional config (Resend email) follows the repo convention: `default: ""` env vars on the owning service, documented in the readme, set from the dashboard after deploy.
 
 ### Post-deploy CLI
 
