@@ -5,7 +5,7 @@ metadata:
   name: OneCLI
 spec:
   description: "Open-source credential gateway and vault for AI agents. Store API keys once, inject them transparently when your agents make HTTP calls — they never see the real secrets."
-  icon: https://raw.githubusercontent.com/onecli/onecli/main/assets/onecli-logo-light.gif
+  icon: https://avatars.githubusercontent.com/u/263660444?s=60&v=4
   coverImage: https://raw.githubusercontent.com/onecli/onecli/main/assets/onecli-flow-light.gif
   variables:
     - key: PUBLIC_DOMAIN
@@ -188,7 +188,7 @@ spec:
     # OneCLI App (Web Dashboard + Rust Gateway)
     # ───────────────────────────────────────────────
     - name: onecli
-      icon: https://raw.githubusercontent.com/onecli/onecli/main/assets/onecli-logo-light.gif
+      icon: https://avatars.githubusercontent.com/u/263660444?s=60&v=4
       template: PREBUILT_V2
       # Two ports, two domains: the dashboard and the gateway each get their own
       # public domain. The gateway MUST have its own domain — Zeabur only exposes
