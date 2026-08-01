@@ -12,14 +12,6 @@ spec:
       type: DOMAIN
       name: Domain
       description: What is the domain you want for your Multica instance?
-    - key: RESEND_API_KEY
-      type: STRING
-      name: Resend API Key
-      description: Your Resend (resend.com) API key for sending verification emails. Leave empty to get codes from backend logs instead.
-    - key: RESEND_FROM_EMAIL
-      type: STRING
-      name: Resend From Email
-      description: The verified sender email address from your Resend (resend.com) account, e.g. noreply@yourdomain.com.
   tags:
     - AI
     - Agents
@@ -51,10 +43,10 @@ spec:
 
     ## Login Setup
 
-    This template defaults to `APP_ENV=production`. To log in, enter your email on the login page, then get the verification code by one of these methods:
+    This template deploys with **zero configuration** — no email service is required to log in. On the login page, enter your email, then get the 6-digit verification code:
 
-    - **Recommended:** set `RESEND_API_KEY` (your Resend API key from resend.com) and `RESEND_FROM_EMAIL` (a verified sender email, e.g. noreply@yourdomain.com) during setup → verification code will be sent to your email
-    - **Without Resend:** open the **Backend** service logs in Zeabur Dashboard → search for `[DEV] Verification code for` → copy the 6-digit code and paste it on the login page
+    - **Default (no email service):** open the **Backend** service logs in Zeabur Dashboard → search for `[DEV] Verification code for` → copy the 6-digit code and paste it on the login page
+    - **With Resend (recommended):** in Zeabur Dashboard go to **Backend → Variables**, add `RESEND_API_KEY` (your Resend API key from resend.com) and `RESEND_FROM_EMAIL` (a verified sender email, e.g. noreply@yourdomain.com), then restart the **Backend** service. Verification codes will then be sent to your email.
 
     > **URL not working?** The Gateway service uses `${ZEABUR_WEB_URL}` to auto-detect its public URL. If the login page or API fails to load after deployment, go to **Zeabur Dashboard → Gateway → Variables → APP_URL**, manually set it to your Multica domain (e.g. `https://your-multica.zeabur.app`), then restart the Gateway service.
 
@@ -223,11 +215,14 @@ spec:
           ALLOW_SIGNUP:
             default: "true"
             expose: false
+          # Optional: enable email verification codes via Resend. Leave empty
+          # (default) to get codes from the backend logs instead. To enable, set
+          # both in Zeabur Dashboard → Backend → Variables, then restart Backend.
           RESEND_API_KEY:
-            default: ${RESEND_API_KEY}
+            default: ""
             expose: false
           RESEND_FROM_EMAIL:
-            default: ${RESEND_FROM_EMAIL}
+            default: ""
             expose: false
         configs: []
     - name: frontend
@@ -300,14 +295,6 @@ localization:
         type: DOMAIN
         name: 域名
         description: 你想将 Multica 绑定到哪个域名上？
-      - key: RESEND_API_KEY
-        type: STRING
-        name: Resend API 密钥
-        description: 你的 Resend（resend.com）API 密钥，用于发送验证邮件。留空则需从后端日志获取验证码。
-      - key: RESEND_FROM_EMAIL
-        type: STRING
-        name: Resend 发件邮箱
-        description: 你在 Resend（resend.com）账户中验证的发件邮箱地址，如 noreply@yourdomain.com。
     readme: |-
       # Multica — 托管代理平台 (create by SEAFOODHOLDHAND)
 
@@ -334,10 +321,10 @@ localization:
 
       ## 登录设置
 
-      此模板默认 `APP_ENV=production`。登录时在登录页面输入你的邮箱，然后通过以下方式获取验证码：
+      此模板**零配置部署** — 登录无需任何邮件服务。在登录页面输入邮箱后，通过以下方式获取 6 位验证码：
 
-      - **推荐：** 在设置时配置 `RESEND_API_KEY`（你的 Resend API 密钥，来自 resend.com）和 `RESEND_FROM_EMAIL`（已验证的发件邮箱，如 noreply@yourdomain.com）→ 验证码会发送到你的邮箱
-      - **没有 Resend：** 打开 Zeabur 控制台中的 **Backend** 服务日志 → 搜索 `[DEV] Verification code for` → 复制 6 位验证码并粘贴到登录页面
+      - **默认（无邮件服务）：** 打开 Zeabur 控制台中的 **Backend** 服务日志 → 搜索 `[DEV] Verification code for` → 复制 6 位验证码并粘贴到登录页面
+      - **使用 Resend（推荐）：** 在 Zeabur 控制台进入 **Backend → Variables**，添加 `RESEND_API_KEY`（你的 Resend API 密钥，来自 resend.com）和 `RESEND_FROM_EMAIL`（已验证的发件邮箱，如 noreply@yourdomain.com），然后重启 **Backend** 服务。之后验证码会发送到你的邮箱。
 
       > **URL 无法访问？** Gateway 服务使用 `${ZEABUR_WEB_URL}` 自动检测公共 URL。如果部署后登录页面或 API 无法加载，请前往 **Zeabur 控制台 → Gateway → Variables → APP_URL**，手动设置为你的 Multica 域名（如 `https://your-multica.zeabur.app`），然后重启 Gateway 服务。
 
@@ -367,14 +354,6 @@ localization:
         type: DOMAIN
         name: 網域
         description: 你想將 Multica 綁在哪個網域上？
-      - key: RESEND_API_KEY
-        type: STRING
-        name: Resend API 密鑰
-        description: 你的 Resend（resend.com）API 密鑰，用於發送驗證郵件。留空則需從後端日誌獲取驗證碼。
-      - key: RESEND_FROM_EMAIL
-        type: STRING
-        name: Resend 發件郵箱
-        description: 你在 Resend（resend.com）帳戶中驗證的發件郵箱地址，如 noreply@yourdomain.com。
     readme: |-
       # Multica — 託管代理平台 (create by SEAFOODHOLDHAND)
 
@@ -401,10 +380,10 @@ localization:
 
       ## 登入設定
 
-      此模板預設 `APP_ENV=production`。登入時在登入頁面輸入你的郵箱，然後通過以下方式獲取驗證碼：
+      此模板**零配置部署** — 登入無需任何郵件服務。在登入頁面輸入電子郵件後，透過以下方式取得 6 位驗證碼：
 
-      - **推薦：** 在設定時配置 `RESEND_API_KEY`（你的 Resend API 密鑰，來自 resend.com）和 `RESEND_FROM_EMAIL`（已驗證的發件郵箱，如 noreply@yourdomain.com）→ 驗證碼會發送到你的郵箱
-      - **沒有 Resend：** 打開 Zeabur 控制台中的 **Backend** 服務日誌 → 搜索 `[DEV] Verification code for` → 複製 6 位驗證碼並貼到登入頁面
+      - **預設（無郵件服務）：** 開啟 Zeabur 控制台中的 **Backend** 服務日誌 → 搜尋 `[DEV] Verification code for` → 複製 6 位驗證碼並貼到登入頁面
+      - **使用 Resend（建議）：** 在 Zeabur 控制台進入 **Backend → Variables**，新增 `RESEND_API_KEY`（你的 Resend API 金鑰，來自 resend.com）和 `RESEND_FROM_EMAIL`（已驗證的寄件郵箱，如 noreply@yourdomain.com），然後重新啟動 **Backend** 服務。之後驗證碼會寄送到你的郵箱。
 
       > **URL 無法存取？** Gateway 服務使用 `${ZEABUR_WEB_URL}` 自動偵測公共 URL。如果部署後登入頁面或 API 無法載入，請前往 **Zeabur 控制台 → Gateway → Variables → APP_URL**，手動設定為你的 Multica 網域（如 `https://your-multica.zeabur.app`），然後重啟 Gateway 服務。
 
@@ -434,14 +413,6 @@ localization:
         type: DOMAIN
         name: ドメイン
         description: Multica インスタンスに使用したいドメインは何ですか？
-      - key: RESEND_API_KEY
-        type: STRING
-        name: Resend API キー
-        description: 確認メール送信用の Resend（resend.com）API キー。空の場合はバックエンドログから確認コードを取得してください。
-      - key: RESEND_FROM_EMAIL
-        type: STRING
-        name: Resend 送信元メール
-        description: Resend（resend.com）アカウントで認証済みの送信元メールアドレス（例：noreply@yourdomain.com）。
     readme: |-
       # Multica — マネージドエージェントプラットフォーム (create by SEAFOODHOLDHAND)
 
@@ -468,10 +439,10 @@ localization:
 
       ## ログイン設定
 
-      このテンプレートはデフォルトで `APP_ENV=production` です。ログインページでメールアドレスを入力し、以下のいずれかの方法で確認コードを取得してください：
+      このテンプレートは**ゼロ構成でデプロイ**できます — ログインにメールサービスは不要です。ログインページでメールアドレスを入力し、以下のいずれかで6桁の確認コードを取得してください：
 
-      - **推奨：** セットアップ時に `RESEND_API_KEY`（resend.com の Resend API キー）と `RESEND_FROM_EMAIL`（認証済みの送信元メールアドレス、例：noreply@yourdomain.com）を設定 → 確認コードがメールに送信されます
-      - **Resend なし：** Zeabur ダッシュボードで **Backend** サービスのログを開く → `[DEV] Verification code for` を検索 → 6桁のコードをコピーしてログインページに貼り付け
+      - **デフォルト（メールサービスなし）：** Zeabur ダッシュボードで **Backend** サービスのログを開く → `[DEV] Verification code for` を検索 → 6桁のコードをコピーしてログインページに貼り付け
+      - **Resend を使用（推奨）：** Zeabur ダッシュボードの **Backend → Variables** で `RESEND_API_KEY`（resend.com の Resend API キー）と `RESEND_FROM_EMAIL`（認証済みの送信元メールアドレス、例：noreply@yourdomain.com）を追加し、**Backend** サービスを再起動してください。以後、確認コードがメールに送信されます。
 
       > **URL にアクセスできない？** Gateway サービスは `${ZEABUR_WEB_URL}` を使用して公開 URL を自動検出します。デプロイ後にログインページや API が読み込めない場合は、**Zeabur ダッシュボード → Gateway → Variables → APP_URL** に移動し、Multica ドメイン（例：`https://your-multica.zeabur.app`）を手動で設定してから、Gateway サービスを再起動してください。
 
@@ -501,14 +472,6 @@ localization:
         type: DOMAIN
         name: Domain
         description: Domain apa yang ingin Anda gunakan untuk instansi Multica Anda?
-      - key: RESEND_API_KEY
-        type: STRING
-        name: Kunci API Resend
-        description: Kunci API Resend (resend.com) Anda untuk mengirim email verifikasi. Biarkan kosong untuk mendapatkan kode dari log backend.
-      - key: RESEND_FROM_EMAIL
-        type: STRING
-        name: Email Pengirim Resend
-        description: Alamat email pengirim yang terverifikasi dari akun Resend (resend.com) Anda, mis. noreply@yourdomain.com.
     readme: |-
       # Multica — Platform Agen Terkelola (create by SEAFOODHOLDHAND)
 
@@ -535,10 +498,10 @@ localization:
 
       ## Pengaturan Login
 
-      Template ini secara default menggunakan `APP_ENV=production`. Untuk login, masukkan email Anda di halaman login, lalu dapatkan kode verifikasi melalui salah satu cara berikut:
+      Template ini di-deploy dengan **tanpa konfigurasi** — tidak perlu layanan email untuk login. Masukkan email Anda di halaman login, lalu dapatkan kode verifikasi 6 digit melalui salah satu cara berikut:
 
-      - **Direkomendasikan:** atur `RESEND_API_KEY` (kunci API Resend Anda dari resend.com) dan `RESEND_FROM_EMAIL` (alamat email pengirim yang terverifikasi, mis. noreply@yourdomain.com) saat konfigurasi → kode verifikasi akan dikirim ke email Anda
-      - **Tanpa Resend:** buka log layanan **Backend** di Dasbor Zeabur → cari `[DEV] Verification code for` → salin kode 6 digit dan tempelkan di halaman login
+      - **Default (tanpa layanan email):** buka log layanan **Backend** di Dasbor Zeabur → cari `[DEV] Verification code for` → salin kode 6 digit dan tempelkan di halaman login
+      - **Dengan Resend (disarankan):** di Dasbor Zeabur, buka **Backend → Variables**, tambahkan `RESEND_API_KEY` (kunci API Resend Anda dari resend.com) dan `RESEND_FROM_EMAIL` (alamat pengirim terverifikasi, mis. noreply@yourdomain.com), lalu mulai ulang layanan **Backend**. Setelah itu, kode verifikasi akan dikirim ke email Anda.
 
       > **URL tidak dapat diakses?** Layanan Gateway menggunakan `${ZEABUR_WEB_URL}` untuk mendeteksi URL publik secara otomatis. Jika halaman login atau API tidak dapat dimuat setelah deployment, buka **Dasbor Zeabur → Gateway → Variables → APP_URL**, atur secara manual ke domain Multica Anda (mis. `https://your-multica.zeabur.app`), lalu mulai ulang layanan Gateway.
 
@@ -568,14 +531,6 @@ localization:
         type: DOMAIN
         name: Dominio
         description: "¿Qué dominio quieres usar para tu instancia de Multica?"
-      - key: RESEND_API_KEY
-        type: STRING
-        name: Clave API de Resend
-        description: Tu clave de API de Resend (resend.com) para enviar correos de verificación. Déjalo vacío para obtener códigos de los logs del backend.
-      - key: RESEND_FROM_EMAIL
-        type: STRING
-        name: Email de Remitente Resend
-        description: La dirección de correo electrónico del remitente verificada de tu cuenta de Resend (resend.com), por ejemplo, noreply@tudominio.com.
     readme: |-
       # Multica — Plataforma de agentes gestionados (create by SEAFOODHOLDHAND)
 
@@ -602,10 +557,10 @@ localization:
 
       ## Configuración de inicio de sesión
 
-      Esta plantilla usa `APP_ENV=production` por defecto. Para iniciar sesión, ingresa tu correo electrónico en la página de login y obtén el código de verificación mediante uno de estos métodos:
+      Esta plantilla se despliega **sin configuración** — no necesitas ningún servicio de correo para iniciar sesión. Ingresa tu correo electrónico en la página de login y obtén el código de verificación de 6 dígitos mediante uno de estos métodos:
 
-      - **Recomendado:** configura `RESEND_API_KEY` (tu clave de API de Resend desde resend.com) y `RESEND_FROM_EMAIL` (tu dirección de correo electrónico del remitente verificada, por ejemplo, noreply@tudominio.com) durante la instalación → el código de verificación se enviará a tu correo electrónico
-      - **Sin Resend:** abre los registros del servicio **Backend** en el panel de Zeabur → busca `[DEV] Verification code for` → copia el código de 6 dígitos y pégalo en la página de login
+      - **Predeterminado (sin servicio de correo):** abre los registros del servicio **Backend** en el panel de Zeabur → busca `[DEV] Verification code for` → copia el código de 6 dígitos y pégalo en la página de login
+      - **Con Resend (recomendado):** en el panel de Zeabur, ve a **Backend → Variables**, agrega `RESEND_API_KEY` (tu clave de API de Resend desde resend.com) y `RESEND_FROM_EMAIL` (tu dirección de remitente verificada, por ejemplo, noreply@tudominio.com), y reinicia el servicio **Backend**. Después, el código de verificación se enviará a tu correo.
 
       > **¿URL no accesible?** El servicio Gateway utiliza `${ZEABUR_WEB_URL}` para detectar automáticamente su URL pública. Si la página de login o la API no se cargan después del despliegue, ve a **Panel de Zeabur → Gateway → Variables → APP_URL**, configúralo manualmente con tu dominio de Multica (por ejemplo, `https://your-multica.zeabur.app`), y luego reinicia el servicio Gateway.
 

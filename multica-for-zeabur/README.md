@@ -25,10 +25,10 @@ Prebuilt frontend images can't bake runtime env vars like `NEXT_PUBLIC_WS_URL`. 
 
 ## Login
 
-1. Enter your email on the login page
-2. Get verification code:
-   - **With Resend:** code sent to your email (set `RESEND_API_KEY`)
-   - **Without Resend:** check Backend service logs for `[DEV] Verification code for`
+Only a **domain** is required to deploy — no email service needed. Log in with your email and get the 6-digit verification code:
+
+- **Default (no email service):** check Backend service logs for `[DEV] Verification code for`
+- **With Resend (recommended):** after deploy, go to **Zeabur Dashboard → Backend → Variables**, add `RESEND_API_KEY` + `RESEND_FROM_EMAIL`, restart the Backend service, and codes are emailed to you
 
 ## After Deployment
 
