@@ -6,7 +6,7 @@ metadata:
 spec:
   description: "Open-source credential gateway and vault for AI agents. Store API keys once, inject them transparently when your agents make HTTP calls — they never see the real secrets."
   icon: https://avatars.githubusercontent.com/u/263660444?s=60&v=4
-  coverImage: https://raw.githubusercontent.com/onecli/onecli/main/assets/onecli-flow-light.gif
+  coverImage: https://raw.githubusercontent.com/onecli/onecli/main/assets/onecli-logo-dark.gif
   variables:
     - key: PUBLIC_DOMAIN
       type: DOMAIN
